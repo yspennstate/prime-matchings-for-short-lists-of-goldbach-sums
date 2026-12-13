@@ -8,4 +8,4 @@ For each sufficiently large \(M\) we construct an ordered list of \(o((log M)^4)
 
 Paper: [prime-matchings-for-short-lists-of-goldbach-sums.pdf](prime-matchings-for-short-lists-of-goldbach-sums.pdf)
 
-DOI: [10.5281/zenodo.25153901](https://doi.org/10.5281/zenodo.25153901)
+DOI: [10.5281/zenodo.25153900](https://doi.org/10.5281/zenodo.25153900)
