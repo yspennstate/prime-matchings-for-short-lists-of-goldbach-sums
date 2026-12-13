@@ -50,8 +50,14 @@ primes is deleted. The choice of the list precedes the choice of the deleted
 primes. We obtain no guarantee for a prescribed member of the list, so the
 binary Goldbach conjecture remains open.
 
-Pintz~\cite{Pintz} studies the exceptional set for the binary Goldbach
-problem. An exceptional set of size bounded by a small power of the interval
+Montgomery and Vaughan~\cite{MV} showed that the exceptional set for the binary
+Goldbach problem up to \(N\) has \(O(N^{1-\delta})\) elements for some \(\delta>0\), and
+Pintz~\cite{Pintz} studies this exceptional set further. Perelli and Pintz~\cite{PP}
+bound the exceptional set in short intervals. The predicted number of representations
+carries the singular series of Hardy and Littlewood~\cite{HL}. Gallagher~\cite{Gallagher},
+Heath-Brown and Puchta~\cite{HBP} and Pintz and Ruzsa~\cite{PR} add a bounded number of
+powers of two to sums of two primes, which is another way of letting a short structured
+set of shifts compensate for what is not known about a single even number. An exceptional set of size bounded by a small power of the interval
 length could still contain an entire prescribed list of logarithmic size.
 Even existence of representations
 throughout the list would leave open how often the same prime recurs.
@@ -223,7 +229,9 @@ all of them and may count extra lifts of the same residues.
 
 \section{Two upper bounds for primes}
 
-We include the sieve estimates to specify their uniformity. Products indexed
+Both bounds in \cref{Lemma:sieve} are classical consequences of Selberg's upper bound
+sieve~\cite{Selberg}; see Halberstam and Richert~\cite{HR}. We include the proof to
+specify their uniformity. Products indexed
 by \(p\) in the sequel are over primes. For a positive integer \(m\) put
 \[
  S(m)=\prod_{\substack{p\mid m\\p>2}}\left(1+\frac{1}{p-2}\right).
@@ -640,6 +648,8 @@ differing by at most one. First add isolated vertices to equalize the
 parts. The sums of deficits from degree \(d\) in the two parts now agree.
 Pair these deficits by adding edges, allowing parallel edges, to form a
 \(d\)-regular bipartite multigraph.
+Such a graph splits into \(d\) perfect matchings by K\H{o}nig's theorem~\cite{Konig};
+we recall the argument.
 In any such graph of positive degree the neighbors of a subset of one
 part are at least as numerous as the subset, by counting incident edges.
 For completeness, if a maximum matching left a vertex on the left
@@ -651,6 +661,8 @@ starting vertex. All neighbors of these left vertices are reached,
 contradicting the counting inequality. Thus a perfect matching exists.
 Remove it and iterate, then discard the added edges.
 
+The balancing step is the standard one for equitable edge colourings of bipartite
+graphs, see de Werra~\cite{deWerra} and McDiarmid~\cite{McD}.
 If two matchings differ in size by at least two, their union consists
 of alternating paths and even cycles, apart from isolated vertices.
 Some path has one more edge of the larger matching. Exchanging the two
@@ -788,7 +800,7 @@ These entities are included in the funding declaration above.
 \section*{Declaration of generative AI and AI-assisted technologies}
 This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the
 project, its goals and its list of problems, from which the binary Goldbach conjecture was taken. Results known before this work are
-those of Ajtai, Iwaniec, Koml\'os, Pintz and Szemer\'edi, Dusart, Guth and Maynard, and Pintz, as cited; the uniform prime matching theorem for ordered lists of shifts and its proof are new. Over a hundred AI
+those of Ajtai, Iwaniec, Koml\'os, Pintz and Szemer\'edi, Dusart, Guth and Maynard, and Pintz, Selberg's sieve~\cite{Selberg,HR}, K\H{o}nig's theorem and equitable edge colouring~\cite{Konig,deWerra,McD}, the exceptional set results of Montgomery and Vaughan~\cite{MV} and Perelli and Pintz~\cite{PP}, and the Linnik-type theorems of Gallagher~\cite{Gallagher}, Heath-Brown and Puchta~\cite{HBP} and Pintz and Ruzsa~\cite{PR}, as cited; the uniform prime matching theorem for ordered lists of shifts and its proof are new. Over a hundred AI
 agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math
 Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}; the Brain kept
 the arguments, the calculations and the objections raised in the audits, so that each agent started from the work of
@@ -810,14 +822,36 @@ Bulletin of the London Mathematical Society 22 (1990), 583--590.
 P.~Dusart, \emph{Estimates of some functions over primes without R.H.},
 arXiv:1002.0442 (2010).
 
+\bibitem[G]{Gallagher} P.~X.~Gallagher, \emph{Primes and powers of 2}, Invent. Math. \textbf{29} (1975), 125--142. \url{https://doi.org/10.1007/BF01390190}.
+
 \bibitem[GM]{GM}
 L.~Guth and J.~Maynard, \emph{New large value estimates for Dirichlet
 polynomials}, arXiv:2405.20552 (2024).
+
+\bibitem[HBP]{HBP} D.~R.~Heath-Brown and J.-C.~Puchta, \emph{Integers represented as a sum of primes and powers of two}, Asian J. Math. \textbf{6} (2002), 535--566. \url{https://doi.org/10.4310/AJM.2002.v6.n3.a7}.
+
+\bibitem[HL]{HL} G.~H.~Hardy and J.~E.~Littlewood, \emph{Some problems of `Partitio numerorum'; III: On the expression of a number as a sum of primes}, Acta Math. \textbf{44} (1923), 1--70. \url{https://doi.org/10.1007/BF02403921}.
+
+\bibitem[HR]{HR} H.~Halberstam and H.-E.~Richert, \emph{Sieve Methods}, London Mathematical Society Monographs \textbf{4}, Academic Press, London, 1974. \url{https://zbmath.org/?q=an:0298.10026}.
+
+\bibitem[K]{Konig} D.~K\H{o}nig, \emph{\"Uber Graphen und ihre Anwendung auf Determinantentheorie und Mengenlehre}, Math. Ann. \textbf{77} (1916), 453--465. \url{https://doi.org/10.1007/BF01456961}.
+
+\bibitem[McD]{McD} C.~J.~H.~McDiarmid, \emph{The solution of a timetabling problem}, J. Inst. Math. Appl. \textbf{9} (1972), 23--34. \url{https://doi.org/10.1093/imamat/9.1.23}.
+
+\bibitem[MV]{MV} H.~L.~Montgomery and R.~C.~Vaughan, \emph{The exceptional set in Goldbach's problem}, Acta Arith. \textbf{27} (1975), 353--370. \url{https://doi.org/10.4064/aa-27-1-353-370}.
 
 \bibitem[P]{Pintz}
 J.~Pintz, \emph{A new explicit formula in the additive theory of primes
 with applications II. The exceptional set in Goldbach's problem},
 arXiv:1804.09084 (2018).
+
+\bibitem[PP]{PP} A.~Perelli and J.~Pintz, \emph{On the exceptional set for Goldbach's problem in short intervals}, J. London Math. Soc. (2) \textbf{47} (1993), 41--49. \url{https://doi.org/10.1112/jlms/s2-47.1.41}.
+
+\bibitem[PR]{PR} J.~Pintz and I.~Z.~Ruzsa, \emph{On Linnik's approximation to Goldbach's problem, I}, Acta Arith. \textbf{109} (2003), 169--194. \url{https://doi.org/10.4064/aa109-2-6}.
+
+\bibitem[S]{Selberg} A.~Selberg, \emph{On an elementary method in the theory of primes}, Norske Vid. Selsk. Forh. (Trondheim) \textbf{19} (1947), 64--67. \url{https://zbmath.org/?q=an:0041.01903}.
+
+\bibitem[W]{deWerra} D.~de Werra, \emph{Equitable colorations of graphs}, Rev. Fran\c{c}aise Informat. Recherche Op\'erationnelle \textbf{5} (1971), R-3, 3--8. \url{https://zbmath.org/?q=an:0239.05112}.
 
 \bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
 \url{https://github.com/yspennstate/math-brain-public}
