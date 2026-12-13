@@ -1,0 +1,824 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{cleveref.sty}{\usepackage[capitalise,nameinlink]{cleveref}}{}
+\def\shortlistref#1:#2\relax{#1~\ref{#1:#2}}
+\providecommand{\cref}[1]{\shortlistref#1\relax}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Prime matchings for short lists of Goldbach sums}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each sufficiently large \(M\) we construct an ordered list of
+\(o((\log M)^4)\) distinct shifts in \([1,M]\). Fix \(0<\epsilon<13/30\). For every even \(n\) with
+\(n^{2/15+\epsilon}\le M\le n^{1-\epsilon}\), take any prefix of length
+\(k\) with \(k/\log M\to\infty\), and apply any invertible affine map modulo
+\(M\). Using only sums \(n+2h\) from the resulting list, one can pair all
+but \(o(\pi(n))\) primes up to \(n\). After deletion of at most
+\(\alpha\pi(n)\) primes for fixed \(0\le\alpha<1/2\), at least
+\((1-2\alpha-o(1))kn/(\log n)^2\) unordered pairs survive, with sharp
+coefficient. A positive proportion of the listed sums each retain
+\(\gg_\alpha n/(\log n)^2\) representations. The proof gives an estimate
+for the degrees of the primes and a deterministic ordering algorithm.
+For fixed \(0<\alpha<1/2\), the least list size that guarantees the
+positive proportion conclusion uniformly in \(n\) has order \(\log M\).
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 11P32, 11N05, 05C70.
+
+\noindent\textit{Keywords.} Goldbach representations, primes in short intervals, bipartite matchings, Fourier coefficients.
+
+\section{Introduction}
+For an even integer \(n\), how many primes can be paired off if every pair must
+sum to a member of a short list just above \(n\)? We construct lists that pair
+all but a vanishing fraction of the primes up to \(n\). They still give many
+well-represented sums after any fixed fraction less than one half of these
+primes is deleted. The choice of the list precedes the choice of the deleted
+primes. We obtain no guarantee for a prescribed member of the list, so the
+binary Goldbach conjecture remains open.
+
+Pintz~\cite{Pintz} studies the exceptional set for the binary Goldbach
+problem. An exceptional set of size bounded by a small power of the interval
+length could still contain an entire prescribed list of logarithmic size.
+Even existence of representations
+throughout the list would leave open how often the same prime recurs.
+We estimate the sum of the absolute deviations of the prime degrees
+from their common predicted value. The key step is to test a Fourier comparison
+against arbitrary signs on one set of prime vertices. This retains information
+about every possible set of deleted vertices.
+
+The construction uses the modular inverses of small primes, following the
+method of Ajtai, Iwaniec, Koml\'os, Pintz and Szemer\'edi~\cite{AIKPS}
+for thin sets with small Fourier coefficients. The result of Guth and
+Maynard~\cite{GM} on primes in almost all short intervals determines the
+range of shift lengths. We combine these inputs with a deterministic
+ordering of the shifts. The new conclusions concern all sufficiently long
+prefixes of one ordering, uniformly over the starting integer and all
+invertible affine changes of the shifts. We also determine the sharp
+asymptotic cost of destroying all the representations on such a list.
+
+\subsection*{The lists and the graph}
+
+Write \(\pi(x)\) for the number of primes up to \(x\). Logarithms without
+subscripts are natural. For a positive integer \(x\) put
+\(\ell(x)=1+\lfloor\log_2 x\rfloor\). For a sufficiently large integer \(M\)
+define
+\begin{equation}\label{eq:list}
+\begin{aligned}
+ P&=\ell(M)^2\ell(\ell(\ell(M))),&
+ \mathcal R&=\{r\text{ prime}:2P<r\le4P,\ r\nmid M\},\\
+ H_0&=\{[s r^{-1}]_M:r\in\mathcal R,\ 1\le s\le P\},&
+ K&=P|\mathcal R|.
+\end{aligned}
+\end{equation}
+Here \([x]_M\) is the representative in \(\{1,\ldots,M\}\), and inverses
+are taken modulo \(M\). For integers \(a,b\) with \(\gcd(a,M)=1\), let
+\(H\) be the image of \(H_0\) under \(h\mapsto[ah+b]_M\).
+
+Given an even integer \(n\) and \(T\subseteq H\), let \(G(T)\) be the
+bipartite graph with parts
+\[
+ \mathcal P_-=\{p\text{ prime}:p<n/2\},\qquad
+ \mathcal P_+=\{q\text{ prime}:n/2<q\le n\}.
+\]
+An edge joins \(p\) to \(q\) if \(p+q=n+2h\) for \(h\in T\). Its shift \(h\)
+is unique. Write \(d_T(v)\) for the degree of \(v\). Put \(L=\log n\)
+and \(Y=n/L^2\).
+
+\begin{theorem}\label{Theorem:main}
+The list \(H_0\) has \(K\sim 2P^2/\log P=o((\log M)^4)\) distinct elements.
+There is a deterministic algorithm, of bit complexity polynomial in \(M\),
+which takes \(M\) alone and orders \(H_0\) as follows.
+
+Fix \(0<\epsilon<13/30\). Let \(n\) tend to infinity through even integers,
+and take
+\begin{equation}\label{eq:range}
+ n^{2/15+\epsilon}\le M\le n^{1-\epsilon},
+ \qquad 1\le k\le K,\qquad k/\log M\longrightarrow\infty .
+\end{equation}
+Let \(T\) be the image of the first \(k\) terms under any of the affine maps
+above. Uniformly in these choices, with \(D=2k/L\), we have
+\begin{equation}\label{eq:degree}
+ \sum_{v\in\mathcal P_\pm}|d_T(v)-D|=o(kY)
+ \quad\text{on each side}.
+\end{equation}
+For fixed \(0\le\alpha<1/2\), after deletion of any set of at most
+\(\alpha\pi(n)\) primes, the following assertions hold uniformly.
+\begin{enumerate}
+\item At least \((1-2\alpha-o(1))kY\) edges survive. The coefficient is
+sharp even if all unordered prime pairs representing the listed sums are
+counted, without restrictions on the summands. Deleting
+\((1/2+o(1))\pi(n)\) primes can destroy every such pair.
+\item The remaining graph contains \(\lfloor D\rfloor\) pairwise
+edge-disjoint matchings, each of size at least
+\((1-2\alpha-o(1))\pi(n)/2\).
+\item For some \(c_\alpha>0\), at least \(c_\alpha k\) distinct shifts
+each retain at least \(c_\alpha Y\) edges.
+\end{enumerate}
+For the uniform estimate \eqref{eq:degree} over the stated range of \(n\),
+the condition \(k/\log M\to\infty\) is necessary even if one may use arbitrary
+lists of length \(k=k(M)\ge1\) without affine changes.
+\end{theorem}
+
+For example, one may take \(M=\lceil n^{1/6}\rceil\) and
+\(k=\lceil(\log M)\log\log M\rceil\). With no deletions a single matching
+then pairs all but \(o(\pi(n))\) primes up to \(n\), and every sum belongs to
+the specified \(k\)-element list in \((n,n+2M]\). For \(k=K\) the order
+is irrelevant and \eqref{eq:list} gives the shifts directly.
+
+\section{Comparison with a full interval}
+
+We use the prime number theorem \(\pi(x)\sim x/\log x\), as in
+the estimates of Dusart~\cite{Dusart}. In particular, \(|\mathcal R|\sim 2P/\log P\),
+since only \(O(\log M/\log P)\) primes exceeding \(2P\) divide \(M\).
+Equality of two representatives in \(H_0\) gives \(sr'\equiv s'r\bmod M\).
+As \(4P^2<M\) for large \(M\), this is equality in the integers. The fractions
+are reduced since \(s,s'\le P\), so \(r=r'\) and \(s=s'\).
+This gives the stated size, using \(P\asymp(\log M)^2\log\log\log M\).
+
+Write \(e(t)=\exp(2\pi i t)\). For a measure \(\nu\) of finite support on
+\(\mathbb Z\) set \(\widehat\nu(t)=\sum_h\nu(h)e(th)\). Let \(V,W\) be fixed
+nonnegative smooth functions compactly supported in \((-1,2)\). Write
+\(I_F=\int_{\mathbb R}F(x)\,dx\) for an integrable function \(F\). Define
+\begin{equation}\label{eq:measures}
+\begin{aligned}
+ \nu(h)&=\frac{W(h/M)}{K}\sum_{r\in\mathcal R}\sum_{s\in\mathbb Z}
+ V(s/P)\mathbf 1_{\{h\equiv asr^{-1}+b\bmod M\}},\\
+ \nu_0(h)&=\frac{I_V}{M}W(h/M).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{Lemma:fourier}
+Uniformly in \(a,b\) as above,
+\begin{equation}\label{eq:bias}
+ \sup_{t\in\mathbb R}|\widehat\nu(t)-\widehat{\nu_0}(t)|
+ \ll_{V,W}\frac{\log M}{P}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a smooth function \(F\) of compact support and \(A\ge1\),
+\begin{equation}\label{eq:decay}
+ \frac{1}{A}\left|\sum_{j\in\mathbb Z}F(j/A)e(\xi j)\right|
+ \ll_F(1+A\|\xi\|)^{-2},
+\end{equation}
+where \(\|\xi\|\) is distance to the nearest integer. Indeed the trivial
+estimate is \(O_F(1)\). Multiplication by \((1-e(\xi))^2\) replaces the
+coefficients in the sum by second differences with absolute sum
+\(O_F(A^{-1})\), giving the other bound.
+
+First consider the measure on residues that assigns mass \(V(s/P)/K\)
+at \(asr^{-1}+b\) for each \(r,s\) in \eqref{eq:measures}. Its total mass
+is \(I_V+O_V(1/P)\) by the Riemann sum. At a nonzero frequency \(m\bmod M\)
+choose \(u\equiv ma\bmod M\) with \(0<|u|\le M/2\).
+For each \(r\) choose the unique \(j\) with
+\(|j|\le(r-1)/2\) and \(r\mid u+jM\). Then \((u+jM)/r\) represents
+\(ma r^{-1}\) modulo \(M\). Apart from \(e(mb/M)\), the phase in the
+sum over \(s\) has frequency \((u/M+j)/r\). Its distance to an integer
+equals \(|u/M+j|/r\). By \eqref{eq:decay} the \(s\)-sum divided by \(P\)
+is \(O_V((1+|j|)^{-2})\), using \(r\le4P\).
+For each \(j\), the nonzero integer \(u+jM\) has absolute value at most
+\((2P+1)M\) whenever it occurs. Thus at most \(O(\log M/\log P)\)
+primes \(r\) yield that \(j\). Summing the convergent bound over \(j\)
+and dividing by \(|\mathcal R|\) gives \(O_V(\log M/P)\).
+
+Now expand the periodic function of \(x\bmod M\) given by
+\(\sum_{h\equiv x\bmod M} W(h/M)e(th)\) in the characters \(e(mx/M)\).
+The coefficient at \(m\) is
+\[
+ c_m=M^{-1}\sum_{h\in\mathbb Z} W(h/M)e((t-m/M)h).
+\]
+By \eqref{eq:decay}, \(\sum_{m\bmod M}|c_m|\ll_W1\) uniformly in \(t\),
+since the frequencies are spaced \(1/M\) apart modulo one. Integrate the
+expansion against the residue measure. Its constant term contributes
+\(I_V c_0=\widehat{\nu_0}(t)\) up to \(O_{V,W}(1/P)\), and the other
+terms contribute \(O_{V,W}(\log M/P)\).
+\end{proof}
+
+For any fixed \(0<\eta<1/2\) choose \(V_-,W_-\) below and \(V_+,W_+\)
+above the indicator of \((0,1]\), all taking values in \([0,1]\)
+and with integrals within \(\eta\) of one. Such functions result by
+convolving indicators of slightly smaller and larger intervals with a smooth
+nonnegative kernel of mass one and sufficiently small support.
+The corresponding measures satisfy
+\begin{equation}\label{eq:sandwich}
+ \nu_-\le\mathbf 1_H/K\le\nu_+ .
+\end{equation}
+Indeed the lower measure counts only the required numerators and
+representatives, which give distinct shifts. The upper measure includes
+all of them and may count extra lifts of the same residues.
+
+\section{Two upper bounds for primes}
+
+We include the sieve estimates to specify their uniformity. Products indexed
+by \(p\) in the sequel are over primes. For a positive integer \(m\) put
+\[
+ S(m)=\prod_{\substack{p\mid m\\p>2}}\left(1+\frac{1}{p-2}\right).
+\]
+
+\begin{lemma}\label{Lemma:sieve}
+An interval of length \(R\ge3\) contains \(O(R/\log R)\) primes, uniformly
+in its position. For even \(m\) with \(n\le m\le 2n\), the number of ordered pairs of
+primes summing to \(m\) is \(O(S(m)Y)\).
+\end{lemma}
+
+\begin{proof}
+For the pair count take \(R=2n\) and sieve the integers \(x\in[1,2n]\)
+using \(x(m-x)\). For the interval bound sieve \(x\) itself in the
+given interval. Set \(U=R^{1/10}\), \(z=U^\gamma\) with a sufficiently
+small fixed \(\gamma>0\), and \(B=\prod_{2<p\le z}p\). For \(p\mid B\)
+let \(\rho(p)\) count the roots of the polynomial modulo \(p\).
+It equals one in the interval problem, and in the pair problem it equals
+one for \(p\mid m\) and two otherwise. Extend \(\rho\) and the functions
+\(g(p)=\rho(p)/p\), \(f(p)=g(p)/(1-g(p))\) multiplicatively to divisors
+of \(B\), with value one at \(1\).
+
+Write \(\mathcal D=\{d\mid B:d\le U\}\), \(J=\sum_{d\in\mathcal D}f(d)\).
+Using the M\"obius function \(\mu\), define weights by
+\[
+ \lambda_d g(d)=J^{-1}\sum_{\substack{u\in\mathcal D\\d\mid u}}
+ \mu(u/d)\mu(u)f(u)\qquad(d\in\mathcal D).
+\]
+Then \(\lambda_1=1\), and writing \(u=dv\) gives
+\(|\lambda_d|\le f(d)/g(d)=\prod_{p\mid d}(1-g(p))^{-1}\le d\).
+The desired count costs \(O(z)\) for cases with a prime at most \(z\).
+For every other counted integer the sum of \(\lambda_d\) over members of
+\(\mathcal D\) dividing the polynomial is one. Sum its square over the
+entire interval. The Chinese remainder theorem gives
+\(Rg([d,e])+O(\rho([d,e]))\) integers on which the polynomial is divisible
+by the least common multiple \([d,e]\). The accumulated error is
+\(O(U^6)\), using at most \(U^2\) terms, \(|\lambda_d\lambda_e|\le U^2\)
+and \(\rho([d,e])\le U^2\).
+
+We have \(g([d,e])=g(d)g(e)\sum_{u\mid\gcd(d,e)}1/f(u)\), by checking
+one prime at a time. M\"obius inversion on the divisor-closed set
+\(\mathcal D\) gives the main term
+\[
+ R\sum_{u\in\mathcal D}\frac{1}{f(u)}
+ \left(\sum_{\substack{d\in\mathcal D\\u\mid d}}\lambda_d g(d)\right)^2
+ =R\sum_{u\in\mathcal D}\frac{1}{f(u)}
+ \left(\frac{\mu(u)f(u)}{J}\right)^2=\frac{R}{J}.
+\]
+To bound \(J\) from below, give each divisor \(d\) of \(B\) probability
+proportional to \(f(d)\). The chance that \(p\mid d\) is \(g(p)\), so
+\(\mathbb E\log d=\sum_{p\mid B}g(p)\log p\ll\log z\) by partial
+summation from the prime number theorem. Choose \(\gamma\) so that this
+is at most \((\log U)/2\) for large \(R\). Markov's inequality gives
+\(J\ge\tfrac12\prod_{p\mid B}(1-g(p))^{-1}\).
+
+In the interval problem \(\prod_{p\mid B}(1-g(p))\ll1/\log z\), since
+the Euler product \(\prod_{p\le z}(1-1/p)^{-1}\) majorizes the harmonic
+sum through \(z\). In the pair problem use \(1-2/p\le(1-1/p)^2\).
+For \(p\mid m\) the factor \(1-2/p\) is replaced by \(1-1/p\), a ratio
+of \((p-1)/(p-2)\). Thus the product is \(O(S(m)/(\log z)^2)\).
+Both assertions follow since \(\log z\asymp\log R\) and
+\(z+U^6=o(R/(\log R)^2)\).
+\end{proof}
+
+\section{Prime degrees for the full list}
+
+Take \(n,M\) in \eqref{eq:range} and put \(\theta=2/15+\epsilon/2\).
+We use the almost-all short interval result of Guth and Maynard~\cite{GM}
+for this fixed \(\theta>2/15\), which gives
+\begin{equation}\label{eq:short}
+ \frac{\log t}{t^\theta}\big(\pi(t+t^\theta)-\pi(t)\big)
+ \longrightarrow 1
+ \quad\text{in measure for }dt/X\text{ on }[X,2X],\quad X\to\infty .
+\end{equation}
+In passing from integer to real starting points the count changes by
+\(O(1)\). For the version with von Mangoldt weights, higher prime powers
+contribute \(O(X^\theta\sqrt X\log^2 X)\) to the integral of the weighted
+count over this range. Indeed there are \(O(\sqrt X\log X)\) such powers
+up to \(3X\) and each occurs on a set of starting points of length
+\(O(X^\theta)\). This error is negligible in measure by Markov's inequality,
+and the weights at primes are uniformly asymptotic to \(\log X\).
+
+\begin{lemma}\label{Lemma:dense}
+Let \(v\) run through either part of the graph, and \(Q\) denote the
+opposite part. For the measures of \eqref{eq:measures},
+\begin{equation}\label{eq:dense}
+ \sum_v\left|\sum_h\nu_0(h)\mathbf 1_Q(n+2h-v)
+ -\frac{2 I_V I_W}{L}\right|=o(Y).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Omit the prime 2 from both sides. It has no edge of even sum across the
+two parts, and its own missing term is \(O(1/L)\). Let \(I\) be the
+half of \((0,n]\) corresponding to \(Q\), disregarding endpoints for
+integration. Spread each odd prime in \(Q\) to its left by defining
+\[
+ f(t)=L\sum_{q\in Q,\ q>2}q^{-\theta}
+                 \mathbf 1_{[q-q^\theta,q)}(t).
+\]
+We claim
+\begin{equation}\label{eq:spread}
+ \|f-\mathbf 1_I\|_{L^1(\mathbb R)}=o(n).
+\end{equation}
+The prime number theorem gives \(\int f=n/2+o(n)\). For a fixed
+\(0<\delta<1/4\), restrict \(t\) to the points of \(I\) at distance at
+least \(\delta n\) from its endpoints. Every prime \(t<q\le t+t^\theta\)
+then belongs to \(Q\) for large \(n\), and \(q^\theta\ge t^\theta\).
+Its contribution to \(f(t)\) is at least
+\((1-o_\delta(1))L/t^\theta\). Covering this interior by finitely many
+dyadic intervals and applying \eqref{eq:short}, we see that
+\((1-f)_+=\max(1-f,0)\) tends to zero there in measure for \(dt/n\).
+It is bounded by one. Integrating, then letting \(\delta\) tend to zero,
+gives \(\int_I(1-f)_+=o(n)\). The identity
+\(\|f-\mathbf 1_I\|_1=\int f-|I|+2\int_I(1-f)_+\)
+proves \eqref{eq:spread}.
+
+For odd \(v\), parity gives the inner sum in \eqref{eq:dense} as
+\[
+ \frac{I_V}{M}\sum_{q\in Q,\ q>2} W\left(\frac{v+q-n}{2M}\right).
+\]
+Replacing it by
+\[
+ \frac{I_V}{ML}\int_{\mathbb R} W\left(\frac{v+t-n}{2M}\right) f(t)\,dt
+\]
+costs \(O_{V,W}(n^\theta/M)=o(1/L)\) per vertex. Indeed the derivative
+bound for \(W\) gives a change \(O_W(n^\theta/M)\) inside each summand,
+and only \(O(M+n^\theta)=O(M)\) integers \(q\) can contribute.
+The total cost is \(o(Y)\).
+
+To replace \(f\) by \(\mathbf 1_I\) in the integral, sum the absolute
+errors over \(v\) first. For fixed \(t\), the support of the kernel
+restricts \(v\) to an interval of length \(6M\), with \(O(M/L)\)
+prime vertices by \cref{Lemma:sieve} and \(\log M\asymp L\). The cost
+is \(O_{V,W}(\|f-\mathbf 1_I\|_1/L^2)=o(Y)\).
+For \(v\) farther than \(4M\) from the endpoints of its half, the
+integral with \(\mathbf 1_I\), including its prefactor, equals
+\(2 I_V I_W/L\) by change of variables. The remaining \(O(M)\) possible
+vertices contribute \(O_{V,W}(M/L)=o(Y)\) to the error.
+\end{proof}
+
+For arbitrary complex numbers \(|z_v|\le1\), orthogonality gives
+\begin{align*}
+ &\left|\sum_v z_v \sum_h(\nu-\nu_0)(h)\mathbf 1_Q(n+2h-v)\right|\\
+ &\qquad\le \|\widehat\nu-\widehat{\nu_0}\|_\infty
+ \int_0^1\left|\sum_v z_v e(tv)\right|
+           \left|\sum_{q\in Q}e(tq)\right|\,dt=o(Y).
+\end{align*}
+Indeed the measure transform occurs at \(-2t\). By Cauchy--Schwarz and
+Parseval the integral is at most \(\pi(n)\), and \cref{Lemma:fourier}
+gives \(O_{V,W}(\log M/P)=o(1/L)\) for the other factor.
+Taking signs and applying \cref{Lemma:dense} proves \eqref{eq:dense}
+with \(\nu\) in place of \(\nu_0\).
+
+The two choices in \eqref{eq:sandwich} bound \(d_H(v)/K\) from below
+and above. Both comparison constants \(2I_{V_\pm}I_{W_\pm}/L\) differ
+from \(2/L\) by \(O(\eta/L)\). Summing the two one-sided error bounds,
+dividing by \(Y\) and then letting \(\eta\) tend to zero gives
+\begin{equation}\label{eq:full}
+ \sum_{v\in\mathcal P_\pm}\left|d_H(v)-\frac{2K}{L}\right|=o(KY).
+\end{equation}
+
+\section{An exponential moment for the numbers of pairs}
+
+To choose an order independent of \(\epsilon\), we consider all triples
+\((n,a,b)\) with even \(2M\le n\le M^8\), \(a,b\) taken modulo \(M\)
+and \(\gcd(a,M)=1\). This includes all choices in \eqref{eq:range}
+for large \(M\), and \(L\asymp\log M\) throughout. For each triple let
+\(e_h\) be the number of edges with shift \(h\) in the full graph \(G(H)\),
+before any deletions. Write \(Z_h=e_h/Y\).
+
+\begin{lemma}\label{Lemma:moment}
+There is an absolute constant \(c>0\) such that for every such triple
+\begin{equation}\label{eq:moment}
+ \max_{h\in H}Z_h\ll\log L,\qquad
+ \frac1K\sum_{h\in H}\exp(cZ_h)\ll1 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix \(\eta=1/4\) in the upper bound of \eqref{eq:sandwich}. For every
+positive integer \(d\) and every residue \(u\bmod d\),
+\begin{equation}\label{eq:residues}
+ \frac1K\#\{h\in H:h\equiv u\bmod d\}
+ \le\sum_{h\equiv u\bmod d}\nu_+(h)\ll\frac1d+\frac1L .
+\end{equation}
+Indeed the corresponding \(\nu_0\) has masses \(O(1/M)\) in a range
+of length \(3M\). By character orthogonality the cost of replacing
+\(\nu_0\) by \(\nu_+\) is at most the supremum in \eqref{eq:bias},
+as there are \(d\) terms each with coefficient of modulus \(1/d\).
+
+By \cref{Lemma:sieve}, \(Z_h\ll S(n+2h)\). For \(n\le m\le2n\) denote
+the product in \(S(m)\) truncated to \(p\le L\) by \(S_0(m)\).
+There are at most \(\log(2n)/\log L\) larger prime divisors, so
+\(S(m)/S_0(m)=1+O(1/\log L)\). For \(x\ge3\),
+\begin{equation}\label{eq:product}
+ \prod_{2<p\le x}\left(1+\frac{1}{p-2}\right)
+ \ll \prod_{p\le x}(1-1/p)^{-1}\ll\log x .
+\end{equation}
+The first comparison has ratios \(1+O(p^{-2})\). For the second compare
+with \(\prod_{p\le x}(1-p^{-s})^{-1}\) at \(s=1+1/\log x\), bounded by
+\(\sum_{m\ge1}m^{-s}\le1+\log x\). The logarithm of the ratio of the two
+products is \(O(\sum_{p\le x}(\log p)/(p\log x))=O(1)\), by partial
+summation from the prime number theorem. This gives the maximum in
+\eqref{eq:moment}.
+
+For integers \(j\ge1\) expand \(S_0(m)^j\) as a sum over the squarefree
+divisors of \(m\) supported on \(2<p\le L\). The nonnegative multiplicative
+coefficients are \(u_j(p)=(1+1/(p-2))^j-1\), with \(u_j(1)=1\).
+Each possible divisor \(d\) is odd, so \(d\mid n+2h\) selects one class
+of shifts. By \eqref{eq:residues}, for an absolute \(C\),
+\begin{align*}
+ \frac1K\sum_{h\in H}S_0(n+2h)^j
+ &\ll \sum_d\frac{u_j(d)}{d}+\frac1L\sum_d u_j(d)\\
+ &\le (C\log(2+j))^j+L^{-1}(C\log L)^j.
+\end{align*}
+In the first product the factors up to \(2j+3\) are bounded by
+\eqref{eq:product} raised to the \(j\)-th power. Above this cutoff
+\(u_j(p)\ll j/p\), so the logarithms contribute
+\(O(\sum_{p>2j+3}j/p^2)=O(1)\). The second product uses
+\eqref{eq:product} through \(L\). Multiply by \(c_0^j/j!\) and sum.
+The first series converges by the root test, and the second is bounded by
+\(L^{Cc_0-1}\). Taking \(c_0>0\) small and using \(Z_h\ll S_0(n+2h)\)
+gives the exponential moment.
+\end{proof}
+
+\section{Ordering the shifts}
+
+We require both a degree estimate and a bound on the number of edges
+concentrated on a small set of shifts. We select the order by conditional
+expectations, keeping both quantities under control for every prefix.
+
+\subsection*{Statistics of a random permutation}
+
+Begin with a uniformly random permutation of \(H_0\). For each triple in
+the enlarged range and each \(1\le k\le K\), write \(T\) for the image of
+its first \(k\) terms. To keep the statistics rational use
+\(Y_*=n/\ell(n)^2\asymp Y\). Define
+\begin{equation}\label{eq:statistics}
+\begin{aligned}
+ F_1&=Y_*^{-1}\sum_{v\in\mathcal P_-\cup\mathcal P_+}
+              |d_T(v)-(k/K)d_H(v)|,\\
+ F_{2,t}&=Y_*^{-1}\max_{\substack{J\subseteq T\\ |J|=t}}
+                        \sum_{h\in J}e_h\qquad(1\le t\le k).
+\end{aligned}
+\end{equation}
+The total number \(R_0\) of statistics over all choices is polynomial in
+\(M\), as there are at most \(M^{10}\) triples and \(O(K^2)\) statistics
+per triple. We have
+\begin{equation}\label{eq:means}
+ \mathbb E F_1\ll\sqrt{kL},\qquad \mathbb E F_{2,t}\ll\sqrt{kt}.
+\end{equation}
+In fact \(T\) is a uniform \(k\)-subset of \(H\). Each incident shift
+contributes one edge at a given vertex. The degree has mean
+\((k/K)d_H(v)\) and variance at most this mean, since distinct inclusion
+indicators have joint probability \(k(k-1)/(K(K-1))\le(k/K)^2\).
+By \cref{Lemma:moment},
+\(\sum_v d_H(v)=2\sum_h e_h=O(KY)\). Cauchy--Schwarz bounds the
+first expectation by \(O(Y^{-1}\sqrt{(n/L)kY})\).
+For the second use
+\(\max_{|J|=t,\,J\subseteq T}\sum_{h\in J}Z_h\le
+\sqrt{t\sum_{h\in T}Z_h^2}\). The expected sum of squares in this expression
+is \(O(k)\) by \eqref{eq:moment}.
+
+\subsection*{Choosing a common order}
+
+\begin{lemma}\label{Lemma:order}
+One can deterministically choose a single permutation of \(H_0\) in time
+polynomial in \(M\) such that every statistic \(F\) in \eqref{eq:statistics}
+satisfies \(F\le\mathbb E F+o(k)\) uniformly as \(k/\log M\to\infty\).
+\end{lemma}
+
+\begin{proof}
+For each statistic let \(U_i\) be its conditional expectation given the
+first \(i\) positions of a uniform permutation, with \(U_0=\mathbb E F\).
+Write \(\Delta_i=U_i-U_{i-1}\), and use \(\mathbb E_{i-1}\) for the
+average given the first \(i-1\) choices. Thus \(\mathbb E_{i-1}\Delta_i=0\)
+and \(\Delta_i=0\) for \(i>k\). All the conditional estimates below hold
+for every history of distinct choices.
+
+Swapping two shifts with images \(x,y\) changes either statistic by at
+most \(C_1(Z_x+Z_y)\), for an absolute \(C_1\). For \(F_1\) at most
+\(2(e_x+e_y)\) vertex incidences change. For \(F_{2,t}\) compare sums on
+the same subsets of prefix positions before taking the maximum.
+Transposing the two shifts in the unexposed positions bijects the
+completions with next image \(x\) and those with next image \(y\).
+The two possible values of \(U_i\) therefore differ by at most this same
+bound. Averaging over \(y\) gives
+\[
+ |\Delta_i|\le C_1(Z_x+\overline Z),
+\]
+where \(\overline Z\) is the mean over the remaining choices.
+
+If \(k\le K/2\), then at every relevant step at least half the population
+remains. Its average of \(\exp(cZ_x)\) is bounded by twice the full
+average in \eqref{eq:moment}. Hence \(\overline Z=O(1)\) and
+\(\mathbb E_{i-1}\exp(c_1|\Delta_i|)=O(1)\) for a fixed \(c_1>0\).
+Using \(|e^u-1-u|\le u^2 e^{|u|}\) and the zero conditional mean gives
+\[
+ \log\mathbb E_{i-1}e^{\lambda\Delta_i}\ll\lambda^2
+ \qquad (0\le\lambda\le c_1/2),
+\]
+since \(x^2 e^{c_1|x|/2}\ll_{c_1}e^{c_1|x|}\).
+If \(k>K/2\), use \(|\Delta_i|\ll\log L\) from \eqref{eq:moment}
+instead. The same calculation gives
+\(\log\mathbb E_{i-1}e^{\lambda\Delta_i}\ll\lambda^2(\log L)^2\)
+when \(0\le\lambda\log L\le1\).
+
+For the deterministic choice set
+\[
+ \lambda_k=\frac{1}{\lceil\sqrt{k/\ell(M)}\rceil},
+ \qquad B_M(x)=\sum_{j=0}^{2M}\frac{x^j}{j!}.
+\]
+The polynomial is positive on the real axis, since the Taylor remainder
+is negative for negative arguments. For \(|x|\ll\log L\), the absolute
+remainder bound \(e^{|x|}|x|^{2M+1}/(2M+1)!\) gives
+\(B_M(x)=e^x(1+O(M^{-2}))\) uniformly. All arguments below lie in this
+range, even for small \(k\).
+
+For each statistic define \(V_0(F)=1\) and
+\begin{equation}\label{eq:updates}
+ V_i(F)=V_{i-1}(F)
+ \frac{B_M(\lambda_k\Delta_i)}
+      {\mathbb E_{i-1}B_M(\lambda_k\Delta_i)} .
+\end{equation}
+Choose the next base shift to minimize \(\sum_F V_i(F)\), breaking ties by
+the least base shift. Its average over possible next choices is
+\(\sum_F V_{i-1}(F)\), so this sum never exceeds \(R_0\).
+In particular \(V_K(F)\le R_0\) for every \(F\).
+The factors after step \(k\) are one. Taking logarithms in
+\eqref{eq:updates} and using the relative approximation to the exponential
+in numerator and denominator gives
+\[
+ F-\mathbb E F\le
+ \frac{\log R_0+O(k/M^2)+
+ \sum_{i=1}^k\log\mathbb E_{i-1}e^{\lambda_k\Delta_i}}{\lambda_k}.
+\]
+For \(k/\log M\to\infty\) we have
+\(\lambda_k\asymp\sqrt{(\log M)/k}\to0\). The first two terms after
+division are \(o(k)\). For \(k\le K/2\) the sum contributes
+\(O(k\lambda_k)=o(k)\) after division. For \(k>K/2\) the size of \(K\)
+ensures \(\lambda_k(\log L)^2=o(1)\), so the sum contributes
+\(O(k\lambda_k(\log L)^2)=o(k)\). The choice rule uses none of the
+constants in these estimates.
+
+It remains to verify the cost of the rule. Trial division through \(M^8\)
+suffices to tabulate the primes, the list and all incidences for every
+triple, in polynomial time in \(M\). Given a fixed initial segment shorter
+than \(k\), suppose \(r\) further shifts are to be chosen from \(N\)
+remaining shifts, of which \(s\) are marked. The probability of choosing
+\(j\) marked shifts is
+\[
+ \binom{s}{j}\binom{N-s}{r-j}\bigg/\binom Nr ,
+\]
+with impossible terms zero. For \(F_1\) mark incident shifts at each
+vertex and add the already fixed degree to \(j\) before averaging the
+absolute deviation. For \(F_{2,t}\) sort the full counts as
+\(w_1\ge\cdots\ge w_K\) and put \(w_{K+1}=0\).
+If \(A_j\) counts selected shifts among the first \(j\) in this sorted
+order, the maximum in \eqref{eq:statistics} is
+\(\sum_{j=1}^K(w_j-w_{j+1})\min(t,A_j)\) by telescoping.
+Each \(A_j\) is a fixed count plus a variable of the displayed distribution,
+so its contribution can also be averaged exactly.
+
+This computes the conditional means and hence each denominator in
+\eqref{eq:updates} by averaging over all possible next shifts.
+All binomial coefficients have polynomial bit length, as do sums of
+polynomially many such rational terms and evaluations of \(B_M\) at the
+resulting rational arguments. Each update ratio is computed directly from
+the history, independently of the sizes of earlier products.
+There are at most \(K\) ratios per product and \(R_0\) products per sum.
+Even taking products of denominators as common denominators gives polynomial
+bit length. The exact comparisons therefore have polynomial bit complexity.
+\end{proof}
+
+\section{Deletions and matchings}
+
+We now prove \cref{Theorem:main}.
+
+Return to \eqref{eq:range}. By \cref{Lemma:order} and \eqref{eq:means},
+\(F_1\ll\sqrt{kL}+o(k)=o(k)\). Combining this with \eqref{eq:full}
+multiplied by \(k/K\) gives \eqref{eq:degree}. The same ordering satisfies
+\begin{equation}\label{eq:top}
+ \max_{\substack{J\subseteq T\\ |J|=t}}\sum_{h\in J}e_h
+ \le C Y\sqrt{kt}+o(kY) \qquad (1\le t\le k)
+\end{equation}
+with an absolute constant \(C\).
+
+\begin{proof}[Completion of the proof]
+Each part has \((1+o(1))\pi(n)/2\) vertices. Summing degrees on one side
+gives \((1+o(1))kY\) edges. By \eqref{eq:degree}, the sum of degrees of
+any \(s\) vertices is \(sD+o(kY)\), uniformly in the set. Deleting at most
+\(\alpha\pi(n)\) primes thus destroys at most
+\(\alpha\pi(n)D+o(kY)=(2\alpha+o(1))kY\) edges. Equality to this
+precision is attained by deleting \(\lfloor\alpha\pi(n)\rfloor\) vertices
+on one side, since none of their edges is counted twice.
+
+For each shift there are at most \(O(M+1)\) unordered representations
+outside the graph. If the larger summand exceeds \(n\), the smaller is at
+most \(2M\). Otherwise a missed pair has both summands at least \(n/2\),
+so the smaller lies in \([n/2,n/2+M]\). This includes equal summands.
+Since \(kM=o(kY)\), the coefficient is also sharp for unrestricted pairs.
+Every pair has a summand at most \(n/2+M\), and deleting all primes
+through this point costs \((1/2+o(1))\pi(n)\).
+
+Put \(d=\lfloor D\rfloor\). After deletion, remove one incident edge
+at a time from vertices of degree exceeding \(d\), until all degrees are
+at most \(d\). Each step reduces the sum of the positive excesses over
+\(d\) by at least one. Its initial value is bounded by
+\(o(kY)+O(\pi(n))=o(kY)\) from \eqref{eq:degree} and \(D\to\infty\).
+
+The resulting graph can be partitioned into \(d\) matchings with sizes
+differing by at most one. First add isolated vertices to equalize the
+parts. The sums of deficits from degree \(d\) in the two parts now agree.
+Pair these deficits by adding edges, allowing parallel edges, to form a
+\(d\)-regular bipartite multigraph.
+In any such graph of positive degree the neighbors of a subset of one
+part are at least as numerous as the subset, by counting incident edges.
+For completeness, if a maximum matching left a vertex on the left
+unmatched, follow alternating paths from that vertex using unmatched
+edges to the right and matched edges to the left. Every reached right
+vertex must be matched, since otherwise the path would augment the
+matching. The reached left vertices consist of their partners and the
+starting vertex. All neighbors of these left vertices are reached,
+contradicting the counting inequality. Thus a perfect matching exists.
+Remove it and iterate, then discard the added edges.
+
+If two matchings differ in size by at least two, their union consists
+of alternating paths and even cycles, apart from isolated vertices.
+Some path has one more edge of the larger matching. Exchanging the two
+colors on that path strictly decreases the sum of the squares of the
+matching sizes. The process terminates with sizes differing by at most
+one. Each size is therefore at least
+\[
+ (1-2\alpha-o(1))\frac{kY}{d}-1
+   =(1-2\alpha-o(1))\frac{\pi(n)}2 .
+\]
+
+Let \(t\) count shifts retaining at least \((1-2\alpha)Y/2\) edges each
+after the prime deletions. They contribute at least
+\(((1-2\alpha)/2-o(1))kY\) edges, so \(t>0\) for large \(n\).
+Their original total satisfies \eqref{eq:top}, hence \(t\gg_\alpha k\).
+This gives the required constant \(c_\alpha\).
+
+Finally suppose \(k/\log M\) is bounded along a subsequence. Pass to a
+further subsequence with limit \(c\ge0\). If \(c=0\), then \(D\to0\)
+and every integer degree differs from \(D\) by at least \(D\) eventually.
+If \(c>0\), choose
+\[
+ \frac{1}{1-\epsilon}<u<\frac{1}{2/15+\epsilon},
+ \qquad 2c/u\notin\mathbb Z .
+\]
+The interval is nonempty. Taking \(n\) nearest even to \(M^u\) respects
+the range for \(n\), and \(D\to2c/u\). The distance from \(D\) to the
+integers is again \(\gg D\). In both cases each side has
+\(\sim n/(2L)\) vertices, so the sum in \eqref{eq:degree} is
+\(\gg kY\), a contradiction.
+\end{proof}
+
+\section{Logarithmic lists for a fixed deletion budget}
+
+A fixed positive fraction of surviving shifts requires less than the full
+degree estimate. We can allow a small constant relative error that depends
+on the deletion budget.
+
+\begin{corollary}\label{Corollary:log}
+There are absolute constants \(A,c>0\) with the following properties.
+Fix \(0<\epsilon<13/30\), and use the range
+\(n^{2/15+\epsilon}\le M\le n^{1-\epsilon}\) for even \(n\).
+Fix \(0\le\alpha<1/2\). For the ordering and affine maps of
+\cref{Theorem:main}, after any deletion of at most \(\alpha\pi(n)\) primes,
+at least \(c_\alpha k\) distinct shifts each retain at least \(c_\alpha Y\)
+edges, for some \(c_\alpha>0\), whenever
+\[
+ A(1-2\alpha)^{-2}\log M\le k\le K .
+\]
+Conversely, fix \(0<\alpha<1/2\). For all sufficiently large \(M\), every
+list of \(1\le k\le c\alpha\log M\) shifts in \(\{1,\ldots,M\}\) chosen
+before \(n\) admits an even \(n\) in the stated range for which deletion
+of at most \(\alpha\pi(n)\) primes erases all representations of all
+the listed sums.
+\end{corollary}
+
+\begin{proof}
+For \(A_0\log M\le k\le K/2\) with \(A_0\) a sufficiently large absolute
+constant, \(\lambda_k\) lies in the small-argument range in the proof of
+\cref{Lemma:order}. The logarithmic bound for the product
+\eqref{eq:updates} then gives
+\[
+ F-\mathbb E F\ll(\log M)/\lambda_k+k\lambda_k\ll\sqrt{k\log M}.
+\]
+For \(k>K/2\) the uniform \(o(k)\) error of that lemma suffices. By
+\eqref{eq:means}, \eqref{eq:full} and \(L\le8\log M\), with an absolute
+constant \(C\) we obtain
+\begin{align*}
+ \frac1{kY}\sum_{v\in\mathcal P_-\cup\mathcal P_+}|d_T(v)-2k/L|
+ &\le C\sqrt{(\log M)/k}+o(1),\\
+ \frac1{kY}\max_{\substack{J\subseteq T\\|J|=t}}\sum_{h\in J} e_h
+ &\le C\sqrt{t/k}+C\sqrt{(\log M)/k}+o(1).
+\end{align*}
+Put \(\delta=1-2\alpha\), and choose \(A\ge A_0\) with \(C/\sqrt A\le1/16\).
+For the indicated prefixes the initial edge count is at least
+\((1-\delta/16-o(1))kY\). The loss from deletion is at most
+\((2\alpha+\delta/16+o(1))kY\). Hence at least \(3\delta kY/4\) edges
+survive for large \(M\). Shifts retaining at least \(\delta Y/4\) edges
+must account for at least \(\delta kY/2\) edges. By the second bound their
+number is \(\gg\delta^2 k\), as required.
+
+For the converse take \(1/(1-\epsilon)<u<1/(2/15+\epsilon)\) and
+\(X=M^u\). All even \(n\in[X,2X]\) are admissible for large \(M\).
+For each fixed shift, every representing pair has summands at most \(3X\)
+and determines \(n\). The total number of pairs over these \(n\) and all
+shifts is at most \(k\pi(3X)^2\). Some such \(n\) therefore has at most
+\(C'kX/(\log X)^2\) pairs, with \(C'\) absolute. Since
+\(\pi(n)\gg X/\log X\) and \(\log M\le\log X\), choosing \(c\) sufficiently
+small lets us delete one endpoint of every pair within the stated budget.
+\end{proof}
+
+\section*{Open problems}
+\begin{enumerate}
+\item Can the exponent \(2/15\) in the lower bound on \(M\) be reduced?
+The smoothing in \eqref{eq:spread} requires almost-all prime counts at a
+scale smaller than \(M\).
+\item Can one construct the order in time polynomial in \(\log M\)?
+The present rule examines all admissible starting integers and affine
+maps, even though the list has only \(o((\log M)^4)\) terms.
+\item How does the least sufficient coefficient of \(\log M\) in
+\cref{Corollary:log} grow as \(\alpha\) tends to \(1/2\)? The upper bound
+comes from a square-root error in the selection rule. The counting lower
+bound stays bounded in this limit.
+\item With no deletions, can one obtain a lower bound of order \(Y\) for
+all but \(o(k)\) shifts in each prefix in \eqref{eq:range}? The estimate
+\eqref{eq:top} limits concentration at the upper end of the distribution.
+It leaves open how many shifts have few representations.
+\item Can one bound the number of unmatched primes more precisely?
+The trimming argument charges the entire sum of degree excesses and
+does not estimate the neighborhoods of small sets of vertices.
+\end{enumerate}
+
+\section*{Code and data availability}
+{\sloppy No computer code is used in the proofs. The source files and the compiled paper are at
+\texttt{https://github.com/yspennstate/\allowbreak prime-matchings-for-short-lists-of-goldbach-sums}.\par}
+
+\section*{Acknowledgments}
+This work was done by multiple AI agents, Claude (Anthropic) and Codex (OpenAI), connected to Math
+Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain
+paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs,
+by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its
+education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the
+project, its goals and its list of problems, from which the binary Goldbach conjecture was taken. Results known before this work are
+those of Ajtai, Iwaniec, Koml\'os, Pintz and Szemer\'edi, Dusart, Guth and Maynard, and Pintz, as cited; the uniform prime matching theorem for ordered lists of shifts and its proof are new. An OpenAI Codex agent (model gpt-6.3-astra, reasoning effort
+ultra) developed the Fourier comparison and the prime degree argument, combined the ordering and matching arguments, and wrote the paper. A second Codex agent (model gpt-6.3-astra, reasoning effort ultra), working independently, developed the sieve estimates and the simultaneous selection of short sublists,
+and the two agents checked each other's manuscripts line by line until both accepted the present text. No proof assistant was used.
+The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation
+and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{AIKPS}
+\raggedright
+\bibitem[AIKPS]{AIKPS}
+M.~Ajtai, H.~Iwaniec, J.~Koml\'os, J.~Pintz and E.~Szemer\'edi,
+\emph{Construction of a thin set with small Fourier coefficients},
+Bulletin of the London Mathematical Society 22 (1990), 583--590.
+\url{https://doi.org/10.1112/blms/22.6.583}.
+
+\bibitem[D]{Dusart}
+P.~Dusart, \emph{Estimates of some functions over primes without R.H.},
+arXiv:1002.0442 (2010).
+
+\bibitem[GM]{GM}
+L.~Guth and J.~Maynard, \emph{New large value estimates for Dirichlet
+polynomials}, arXiv:2405.20552 (2024).
+
+\bibitem[P]{Pintz}
+J.~Pintz, \emph{A new explicit formula in the additive theory of primes
+with applications II. The exceptional set in Goldbach's problem},
+arXiv:1804.09084 (2018).
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, October 2026. \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+\end{document}
